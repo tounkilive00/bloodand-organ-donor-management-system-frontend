@@ -39,7 +39,8 @@ function CollectionSitePage() {
   }, []);
 
   function handleChange(e) {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
   }
 
   async function handleSubmit(e) {
@@ -54,7 +55,12 @@ function CollectionSitePage() {
       const res = editingId
         ? await updateCollectionSite(editingId, payload)
         : await createCollectionSite(payload);
-      setMessage(readSuccess(res));
+      setMessage(
+        readSuccess(
+          res,
+          editingId ? "Collection site updated successfully." : "Collection site saved successfully."
+        )
+      );
       setForm(initialForm);
       setEditingId(null);
       await loadSites(onlyFree);
@@ -88,7 +94,7 @@ function CollectionSitePage() {
     setError("");
     try {
       const res = await deleteCollectionSite(id);
-      setMessage(readSuccess(res));
+      setMessage(readSuccess(res, "Collection site deleted successfully."));
       await loadSites(onlyFree);
     } catch (err) {
       setError(readError(err));
