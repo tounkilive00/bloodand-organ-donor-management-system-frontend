@@ -44,7 +44,8 @@ function DonorPage() {
   }, []);
 
   function handleChange(e) {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
   }
 
   async function handleSubmit(e) {
@@ -62,7 +63,9 @@ function DonorPage() {
       const res = editingId
         ? await updateDonor(editingId, payload)
         : await createDonor(payload);
-      setMessage(readSuccess(res));
+      setMessage(
+        readSuccess(res, editingId ? "Donor updated successfully." : "Donor saved successfully.")
+      );
       setForm(initialForm);
       setEditingId(null);
       await loadDonors();
@@ -99,7 +102,7 @@ function DonorPage() {
     setError("");
     try {
       const res = await deleteDonor(id);
-      setMessage(readSuccess(res));
+      setMessage(readSuccess(res, "Donor deleted successfully."));
       await loadDonors();
     } catch (err) {
       setError(readError(err));
