@@ -40,7 +40,8 @@ function CoordinatorPage() {
   }, []);
 
   function handleChange(e) {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
   }
 
   async function handleSubmit(e) {
@@ -56,7 +57,12 @@ function CoordinatorPage() {
       const res = editingId
         ? await updateCoordinator(editingId, payload)
         : await createCoordinator(payload);
-      setMessage(readSuccess(res));
+      setMessage(
+        readSuccess(
+          res,
+          editingId ? "Coordinator updated successfully." : "Coordinator saved successfully."
+        )
+      );
       setForm(initialForm);
       setEditingId(null);
       await loadCoordinators();
@@ -91,7 +97,7 @@ function CoordinatorPage() {
     setError("");
     try {
       const res = await deleteCoordinator(id);
-      setMessage(readSuccess(res));
+      setMessage(readSuccess(res, "Coordinator deleted successfully."));
       await loadCoordinators();
     } catch (err) {
       setError(readError(err));
