@@ -7,10 +7,12 @@ import {
   updateDonationType,
 } from "../services/donationTypeService";
 
+const initialForm = { name: "" };
+
 function DonationTypePage() {
   const [donationTypes, setDonationTypes] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [name, setName] = useState("");
+  const [form, setForm] = useState(initialForm);
   const [editingId, setEditingId] = useState(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -32,17 +34,27 @@ function DonationTypePage() {
     loadDonationTypes();
   }, []);
 
+  function handleChange(e) {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
     setMessage("");
     setError("");
     try {
-      const payload = { name: name.trim() };
+      const payload = { name: form.name.trim() };
       const res = editingId
         ? await updateDonationType(editingId, payload)
         : await createDonationType(payload);
-      setMessage(readSuccess(res));
-      setName("");
+      setMessage(
+        readSuccess(
+          res,
+          editingId ? "Donation type updated successfully." : "Donation type saved successfully."
+        )
+      );
+      setForm(initialForm);
       setEditingId(null);
       await loadDonationTypes();
     } catch (err) {
@@ -52,14 +64,14 @@ function DonationTypePage() {
 
   function handleEdit(item) {
     setEditingId(item.id);
-    setName(item.name || "");
+    setForm({ name: item.name || "" });
     setMessage("");
     setError("");
   }
 
   function handleCancel() {
     setEditingId(null);
-    setName("");
+    setForm(initialForm);
     setMessage("");
     setError("");
   }
@@ -72,7 +84,7 @@ function DonationTypePage() {
     setError("");
     try {
       const res = await deleteDonationType(id);
-      setMessage(readSuccess(res));
+      setMessage(readSuccess(res, "Donation type deleted successfully."));
       await loadDonationTypes();
     } catch (err) {
       setError(readError(err));
@@ -95,8 +107,8 @@ function DonationTypePage() {
               id="donationTypeName"
               type="text"
               name="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
+              value={form.name}
+              onChange={handleChange}
               placeholder="e.g. Whole Blood"
               required
             />
